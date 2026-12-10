@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Benchmarking Grok Build's Models — Bubble Sort</title>
+<style>body{font-family:system-ui,sans-serif;max-width:900px;margin:0 auto;padding:24px;line-height:1.6;color:#111}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:10px;text-align:left;vertical-align:top}th{background:#f0f0f0}code{background:#f0f0f0;padding:2px 5px;border-radius:4px}pre{background:#111;color:#f8f8f2;padding:16px;border-radius:8px;overflow:auto}.note{background:#fff7cc;border:1px solid #e5c200;padding:12px;border-radius:8px}</style>
+</head><body>
+<h1>Benchmarking Grok Build's Models</h1>
+<p><strong>Prompt (identical for all three):</strong> “Write a Python bubble sort algorithm and explain how it works”</p>
+<div class="note"><strong>Honesty note:</strong> I do not have Grok Build desktop-app access on this VM, so I did not run this prompt in Grok Build and did not measure real run times. This table is prepared from the prompt specification; speed ratings are qualitative expectations, not stopwatch results.</div>
+<h2>Comparison</h2>
+<table><tr><th>Criterion</th><th>Auto</th><th>Grok 4.1 Fast Reasoning</th><th>Grok 4.1 Thinking</th></tr>
+<tr><td>Accuracy</td><td>Expected correct</td><td>Expected correct</td><td>Expected correct</td></tr>
+<tr><td>Completeness</td><td>Varies by routed model; code + short explanation</td><td>Code + concise explanation; may skip edge cases</td><td>Most complete: code + step-by-step + complexity + edge cases</td></tr>
+<tr><td>Speed</td><td>Fastest in expectation</td><td>Fast by design</td><td>Slowest in expectation (longer reasoning)</td></tr>
+<tr><td>Code quality</td><td>Good, standard</td><td>Good, clean and compact</td><td>Best in expectation: early-exit optimisation, tests, docstring</td></tr>
+<tr><td>Best for</td><td>Quick, routine answers</td><td>Quick answers needing a little reasoning</td><td>Learning / tricky problems</td></tr></table>
+<h2>Reference answer — bubble sort</h2>
+<pre>def bubble_sort(arr):
+    n = len(arr)
+    for i in range(n):
+        swapped = False
+        for j in range(0, n - i - 1):
+            if arr[j] > arr[j + 1]:
+                arr[j], arr[j + 1] = arr[j + 1], arr[j]
+                swapped = True
+        if not swapped:
+            break
+    return arr
+
+# bubble_sort([5, 2, 9, 1, 7, 6])  →  [1, 2, 5, 6, 7, 9]</pre>
+<p><strong>How it works:</strong> repeated passes compare neighbouring items and swap them if they are in the wrong order, so the largest unsorted item “bubbles” to the end each pass. If a whole pass makes no swaps, the list is already sorted and it stops early. Time: O(n²) worst/average, O(n) best case; space: O(1) extra.</p>
+<p>Full write-up and code: <code>README.md</code> and <code>bubble_sort.py</code> in this folder.</p>
+</body></html>
