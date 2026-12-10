@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tip Calculator — Grok Build Mini App</title>
+<style>
+  :root { --bg:#f4f6f8; --card:#fff; --text:#111; --muted:#666; --accent:#2563eb; --border:#ddd; }
+  body.dark { --bg:#111827; --card:#1f2937; --text:#f9fafb; --muted:#9ca3af; --accent:#60a5fa; --border:#374151; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; transition:background .2s,color .2s; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:28px; width:100%; max-width:420px; box-shadow:0 8px 30px rgba(0,0,0,.08); }
+  h1 { margin:0 0 4px; font-size:24px; }
+  p.sub { margin:0 0 20px; color:var(--muted); font-size:14px; }
+  label { display:block; font-size:13px; color:var(--muted); margin:14px 0 6px; }
+  input, select { width:100%; padding:12px; font-size:16px; border:1px solid var(--border); border-radius:10px; background:var(--bg); color:var(--text); }
+  .tip-buttons { display:flex; gap:8px; margin-top:6px; flex-wrap:wrap; }
+  .tip-buttons button { flex:1; padding:10px; border:1px solid var(--border); border-radius:10px; background:var(--bg); color:var(--text); cursor:pointer; font-size:15px; }
+  .tip-buttons button.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .results { margin-top:22px; border-top:1px solid var(--border); padding-top:16px; }
+  .row { display:flex; justify-content:space-between; padding:6px 0; font-size:16px; }
+  .row.total { font-weight:700; font-size:20px; }
+  .top { display:flex; justify-content:space-between; align-items:flex-start; }
+  #darkToggle { border:1px solid var(--border); background:var(--bg); color:var(--text); border-radius:999px; padding:8px 14px; cursor:pointer; font-size:13px; }
+  .error { color:#dc2626; font-size:13px; min-height:18px; margin-top:8px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="top">
+    <div><h1>Tip Calculator</h1><p class="sub">Split the bill fairly, in seconds.</p></div>
+    <button id="darkToggle" type="button" aria-label="Toggle dark mode">🌙 Dark</button>
+  </div>
+  <label for="bill">Bill amount ($)</label>
+  <input id="bill" type="number" min="0" step="0.01" placeholder="e.g. 48.50" value="48.50">
+  <label>Tip %</label>
+  <div class="tip-buttons" id="tipButtons">
+    <button type="button" data-tip="10">10%</button>
+    <button type="button" data-tip="15" class="active">15%</button>
+    <button type="button" data-tip="18">18%</button>
+    <button type="button" data-tip="20">20%</button>
+    <button type="button" data-tip="25">25%</button>
+  </div>
+  <label for="customTip">Custom tip % (optional)</label>
+  <input id="customTip" type="number" min="0" max="100" step="1" placeholder="e.g. 22">
+  <label for="people">Split between (people)</label>
+  <input id="people" type="number" min="1" step="1" value="2">
+  <div class="error" id="error"></div>
+  <div class="results">
+    <div class="row"><span>Tip</span><span id="tipAmount">$0.00</span></div>
+    <div class="row"><span>Total</span><span id="totalAmount">$0.00</span></div>
+    <div class="row total"><span>Each pays</span><span id="perPerson">$0.00</span></div>
+  </div>
+  <p class="sub" style="margin-top:16px">Tip: tap a preset, or enter a custom %. Works offline — no server, no data leaves your browser.</p>
+</div>
+<script>
+  const $ = id => document.getElementById(id);
+  let tipPct = 15;
+  function money(n) { return '$' + n.toFixed(2); }
+  function calc() {
+    const bill = parseFloat($('bill').value);
+    const people = parseInt($('people').value, 10);
+    const custom = $('customTip').value === '' ? null : parseFloat($('customTip').value);
+    const pct = custom !== null && !isNaN(custom) ? custom : tipPct;
+    if (isNaN(bill) || bill < 0) { $('error').textContent = 'Enter a bill amount of $0 or more.'; return; }
+    if (isNaN(people) || people < 1) { $('error').textContent = 'Split between at least 1 person.'; return; }
+    if (pct < 0 || pct > 100) { $('error').textContent = 'Tip must be between 0% and 100%.'; return; }
+    $('error').textContent = '';
+    const tip = bill * pct / 100, total = bill + tip;
+    $('tipAmount').textContent = money(tip);
+    $('totalAmount').textContent = money(total);
+    $('perPerson').textContent = money(total / people);
+  }
+  document.querySelectorAll('#tipButtons button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#tipButtons button').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); tipPct = parseFloat(b.dataset.tip); $('customTip').value = ''; calc();
+  }));
+  ['bill','customTip','people'].forEach(id => $(id).addEventListener('input', calc));
+  $('darkToggle').addEventListener('click', () => {
+    const dark = document.body.classList.toggle('dark');
+    $('darkToggle').textContent = dark ? '☀️ Light' : '🌙 Dark';
+    try { localStorage.setItem('tipcalc-dark', dark ? '1' : '0'); } catch (e) {}
+  });
+  try { if (localStorage.getItem('tipcalc-dark') === '1') { document.body.classList.add('dark'); $('darkToggle').textContent = '☀️ Light'; } } catch (e) {}
+  calc();
+</script>
+</body>
+</html>
