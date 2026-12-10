@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tip Calculator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="card">
+  <h1>Tip Calculator</h1>
+  <p class="subtitle">Split the bill fairly, no mental maths required.</p>
+
+  <label for="bill">Bill amount ($)</label>
+  <input id="bill" type="number" min="0" step="0.01" value="84.50" placeholder="0.00">
+
+  <label>Tip</label>
+  <div class="tips" id="tips">
+    <button type="button" data-tip="10">10%</button>
+    <button type="button" data-tip="15" class="active">15%</button>
+    <button type="button" data-tip="18">18%</button>
+    <button type="button" data-tip="20">20%</button>
+    <button type="button" data-tip="25">25%</button>
+  </div>
+  <label for="customTip">Custom tip (%)</label>
+  <input id="customTip" type="number" min="0" step="1" placeholder="e.g. 22">
+
+  <label for="people">Split between (people)</label>
+  <input id="people" type="number" min="1" max="20" step="1" value="3">
+
+  <p class="error" id="error" role="alert"></p>
+
+  <section class="results" aria-live="polite">
+    <div><span>Tip per person</span><strong id="tipPerPerson">$0.00</strong></div>
+    <div><span>Total per person</span><strong id="totalPerPerson">$0.00</strong></div>
+    <div><span>Total bill (with tip)</span><strong id="totalBill">$0.00</strong></div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
